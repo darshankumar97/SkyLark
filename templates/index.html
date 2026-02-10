@@ -1,0 +1,564 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skylark Drones - Operations Coordinator Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .chat-section {
+            grid-column: 1 / -1;
+        }
+        
+        .chat-box {
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        #messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f9f9f9;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 6px;
+            max-width: 90%;
+            word-wrap: break-word;
+        }
+        
+        .message.user {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+            text-align: right;
+        }
+        
+        .message.agent {
+            background: #e8f4f8;
+            color: #333;
+            margin-right: auto;
+        }
+        
+        .chat-input {
+            display: flex;
+            gap: 10px;
+            padding: 20px;
+            border-top: 2px solid #e0e0e0;
+            background: white;
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .chat-input button {
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        .chat-input button:hover {
+            background: #5568d3;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        
+        .data-table th {
+            background: #667eea;
+            color: white;
+            padding: 10px;
+            text-align: left;
+            border: none;
+        }
+        
+        .data-table td {
+            padding: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .data-table tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-available {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-maintenance {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-assigned {
+            background: #cfe2ff;
+            color: #084298;
+        }
+        
+        .status-on-leave {
+            background: #f8d7da;
+            color: #842029;
+        }
+        
+        .alert-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+        
+        .alert-title {
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        
+        .conflict-item {
+            background: #fff5f5;
+            border-left: 4px solid #dc3545;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .button {
+            padding: 8px 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.3s;
+        }
+        
+        .button:hover {
+            background: #5568d3;
+        }
+        
+        .scroll-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 14px;
+            font-weight: 500;
+            color: #999;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚁 Skylark Drones - Operations Coordinator Agent</h1>
+            <p class="subtitle">AI-powered coordination for pilot assignments, drone fleet management, and conflict resolution</p>
+        </header>
+        
+        <div class="main-grid">
+            <!-- Chat Section -->
+            <div class="card chat-section">
+                <div class="section-title">💬 AI Coordinator Chat</div>
+                <div class="chat-box">
+                    <div id="messages"></div>
+                    <div class="chat-input">
+                        <input type="text" id="userInput" placeholder="Ask me about pilots, drones, assignments, conflicts..." autocomplete="off">
+                        <button onclick="sendMessage()">Send</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Conflicts & Alerts -->
+            <div class="card">
+                <div class="section-title">⚠️ Active Conflicts</div>
+                <div id="conflictsList" class="scroll-container">
+                    <p style="color: #999;">Loading conflicts...</p>
+                </div>
+            </div>
+            
+            <!-- Available Pilots -->
+            <div class="card">
+                <div class="section-title">👨‍✈️ Pilots</div>
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('pilots', 'all')">All</button>
+                    <button class="tab" onclick="switchTab('pilots', 'available')">Available</button>
+                    <button class="tab" onclick="switchTab('pilots', 'assigned')">Assigned</button>
+                </div>
+                <div id="pilotsList" class="scroll-container">
+                    <p style="color: #999;">Loading pilots...</p>
+                </div>
+            </div>
+            
+            <!-- Drone Fleet -->
+            <div class="card">
+                <div class="section-title">🛸 Drone Fleet</div>
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('drones', 'all')">All</button>
+                    <button class="tab" onclick="switchTab('drones', 'available')">Available</button>
+                    <button class="tab" onclick="switchTab('drones', 'maintenance')">Maintenance</button>
+                </div>
+                <div id="dronesList" class="scroll-container">
+                    <p style="color: #999;">Loading drones...</p>
+                </div>
+            </div>
+            
+            <!-- Missions -->
+            <div class="card">
+                <div class="section-title">📋 Active Missions</div>
+                <div id="missionsList" class="scroll-container">
+                    <p style="color: #999;">Loading missions...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let allData = {
+            pilots: [],
+            drones: [],
+            missions: [],
+            conflicts: {}
+        };
+        
+        const messageHistory = [];
+        
+        async function loadData() {
+            try {
+                const [pilotsRes, dronesRes, missionsRes, conflictsRes] = await Promise.all([
+                    fetch('/api/pilots'),
+                    fetch('/api/drones'),
+                    fetch('/api/missions'),
+                    fetch('/api/conflicts')
+                ]);
+                
+                allData.pilots = await pilotsRes.json();
+                allData.drones = await dronesRes.json();
+                allData.missions = await missionsRes.json();
+                allData.conflicts = await conflictsRes.json();
+                
+                displayConflicts();
+                displayPilots('all');
+                displayDrones('all');
+                displayMissions();
+                
+                addMessage('Agent', 'Welcome to Skylark Drones Operations Coordinator! I\'m ready to help with pilot assignments, drone fleet management, conflict detection, and urgent reassignments. How can I assist you today?');
+            } catch (error) {
+                console.error('Error loading data:', error);
+                addMessage('System', 'Error loading data. Please refresh the page.');
+            }
+        }
+        
+        function displayConflicts() {
+            const container = document.getElementById('conflictsList');
+            
+            // Handle both array and object formats
+            if (typeof allData.conflicts === 'object' && !Array.isArray(allData.conflicts)) {
+                const report = allData.conflicts;
+                
+                if (report.total_conflicts === 0 || !report.total_conflicts) {
+                    container.innerHTML = '<p style="color: #27ae60; padding: 10px;">✓ No conflicts detected!</p>';
+                    return;
+                }
+                
+                let html = `<div style="font-size: 12px;">
+                    <div style="background: #fff3cd; padding: 10px; border-radius: 4px; margin-bottom: 10px;">
+                        <strong>⚠️ Conflict Summary:</strong><br>
+                        Total: ${report.total_conflicts} | 
+                        Critical: ${report.critical_conflicts} | 
+                        High: ${report.high_priority_conflicts}
+                    </div>
+                    ${report.affected_pilots && report.affected_pilots.length > 0 ? 
+                        `<div><strong>Affected Pilots:</strong> ${report.affected_pilots.join(', ')}</div>` : ''}
+                    ${report.affected_drones && report.affected_drones.length > 0 ? 
+                        `<div><strong>Affected Drones:</strong> ${report.affected_drones.join(', ')}</div>` : ''}
+                    ${report.affected_missions && report.affected_missions.length > 0 ? 
+                        `<div><strong>Affected Missions:</strong> ${report.affected_missions.join(', ')}</div>` : ''}
+                </div>`;
+                container.innerHTML = html;
+            } else if (Array.isArray(allData.conflicts) && allData.conflicts.length > 0) {
+                let html = '';
+                allData.conflicts.forEach(conflict => {
+                    let message = '';
+                    if (conflict.type === 'skill_mismatch') {
+                        message = `${conflict.pilot} assigned to ${conflict.mission} but missing: ${conflict.missing.join(', ')}`;
+                    } else if (conflict.type === 'location_mismatch') {
+                        message = `${conflict.pilot} in ${conflict.pilot_location} assigned to ${conflict.mission} in ${conflict.mission_location}`;
+                    } else if (conflict.type === 'maintenance_conflict') {
+                        message = `${conflict.drone} in maintenance but assigned to ${conflict.assignment}`;
+                    }
+                    html += `<div class="conflict-item">${message}</div>`;
+                });
+                container.innerHTML = html;
+            } else {
+                container.innerHTML = '<p style="color: #27ae60; padding: 10px;">✓ No conflicts detected!</p>';
+            }
+        }
+        
+        function displayPilots(filter = 'all') {
+            let pilots = allData.pilots;
+            if (filter === 'available') {
+                pilots = pilots.filter(p => p.status === 'Available');
+            } else if (filter === 'assigned') {
+                pilots = pilots.filter(p => p.status === 'Assigned');
+            }
+            
+            let html = '<table class="data-table"><thead><tr><th>Name</th><th>Skills</th><th>Status</th><th>Location</th><th>Assignment</th></tr></thead><tbody>';
+            pilots.forEach(p => {
+                const statusClass = `status-${p.status.toLowerCase().replace(' ', '-')}`;
+                html += `<tr>
+                    <td>${p.name}</td>
+                    <td>${p.skills}</td>
+                    <td><span class="status-badge ${statusClass}">${p.status}</span></td>
+                    <td>${p.location}</td>
+                    <td>${p.current_assignment === '–' ? '—' : p.current_assignment}</td>
+                </tr>`;
+            });
+            html += '</tbody></table>';
+            document.getElementById('pilotsList').innerHTML = html;
+        }
+        
+        function displayDrones(filter = 'all') {
+            let drones = allData.drones;
+            if (filter === 'available') {
+                drones = drones.filter(d => d.status === 'Available');
+            } else if (filter === 'maintenance') {
+                drones = drones.filter(d => d.status === 'Maintenance');
+            }
+            
+            let html = '<table class="data-table"><thead><tr><th>ID</th><th>Model</th><th>Capabilities</th><th>Status</th><th>Location</th></tr></thead><tbody>';
+            drones.forEach(d => {
+                const statusClass = `status-${d.status.toLowerCase()}`;
+                html += `<tr>
+                    <td>${d.drone_id}</td>
+                    <td>${d.model}</td>
+                    <td>${d.capabilities}</td>
+                    <td><span class="status-badge ${statusClass}">${d.status}</span></td>
+                    <td>${d.location}</td>
+                </tr>`;
+            });
+            html += '</tbody></table>';
+            document.getElementById('dronesList').innerHTML = html;
+        }
+        
+        function displayMissions() {
+            let html = '<table class="data-table"><thead><tr><th>Project</th><th>Client</th><th>Location</th><th>Skills</th><th>Dates</th><th>Priority</th></tr></thead><tbody>';
+            allData.missions.forEach(m => {
+                html += `<tr>
+                    <td>${m.project_id}</td>
+                    <td>${m.client}</td>
+                    <td>${m.location}</td>
+                    <td>${m.required_skills}</td>
+                    <td>${m.start_date} to ${m.end_date}</td>
+                    <td><span class="status-badge" style="background: ${m.priority === 'Urgent' ? '#f8d7da' : '#cfe2ff'}; color: ${m.priority === 'Urgent' ? '#842029' : '#084298'}">${m.priority}</span></td>
+                </tr>`;
+            });
+            html += '</tbody></table>';
+            document.getElementById('missionsList').innerHTML = html;
+        }
+        
+        function switchTab(section, filter) {
+            event.target.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (section === 'pilots') displayPilots(filter);
+            if (section === 'drones') displayDrones(filter);
+        }
+        
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            input.value = '';
+            addMessage('You', message);
+            
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message })
+                });
+                
+                if (!response.ok) throw new Error('API error');
+                
+                const data = await response.json();
+                addMessage('Agent', data.response);
+                
+                if (data.conflicts) {
+                    allData.conflicts = data.conflicts;
+                    displayConflicts();
+                }
+            } catch (error) {
+                addMessage('System', 'Error communicating with agent: ' + error.message);
+            }
+        }
+        
+        function addMessage(sender, text) {
+            const messagesDiv = document.getElementById('messages');
+            const msgClass = sender === 'You' ? 'user' : 'agent';
+            const messageEl = document.createElement('div');
+            messageEl.className = `message ${msgClass}`;
+            messageEl.textContent = text;
+            messagesDiv.appendChild(messageEl);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        document.getElementById('userInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+        
+        // Load data on page load
+        loadData();
+        
+        // Refresh conflicts every 30 seconds
+        setInterval(() => {
+            fetch('/api/conflicts')
+                .then(r => r.json())
+                .then(data => {
+                    allData.conflicts = data;
+                    displayConflicts();
+                });
+        }, 30000);
+    </script>
+</body>
+</html>
